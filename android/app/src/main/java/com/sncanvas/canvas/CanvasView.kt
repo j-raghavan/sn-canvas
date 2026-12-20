@@ -186,10 +186,10 @@ class CanvasView(
         syncPen()
     }
 
-    // The firmware drops the pen whenever another window takes focus, so it is claimed again on every return.
+    // The firmware drops the pen whenever another window takes focus: forgotten the moment it goes, claimed again on every return.
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (hasWindowFocus) syncPen()
+        if (hasWindowFocus) syncPen() else liveInk.forgetClaim()
     }
 
     /** The pencil's firmware ink while the canvas shows; the pen goes back to the note the moment it doesn't. */
