@@ -49,9 +49,11 @@ internal class LiveInk(
     /**
      * Firmware ink on while the [pencil] is the tool, off for every other tool.
      * The pen is claimed when the pencil is first chosen and kept until
-     * [release], since only a claimed pen's ink can be wiped. The firmware drops
-     * the claim when another window takes focus, so the view calls this again
-     * on every return, as on every tool change.
+     * [release], since only a claimed pen's ink can be wiped. [FirmwareInk.setup]
+     * is safe and cheap to repeat once held, skipping its own handshake, so a
+     * later tool change just reasserts writability. The firmware drops the
+     * claim itself when another window takes focus; [forgetClaim] says so, and
+     * the view calls this again on every return, as on every tool change.
      */
     fun update(pencil: Boolean) {
         this.pencil = pencil
@@ -61,6 +63,16 @@ internal class LiveInk(
         // Whatever the pen inked outside the canvas (a tap on the toolbar, say) goes too.
         clear()
         Log.i(TAG, "pencil ink: ${if (firmwareInks) "firmware" else "canvas"} (firmware ${if (claimed) "claimed" else "unavailable"})")
+    }
+
+    /**
+     * The window lost focus: the firmware drops the claim itself then (per
+     * [update]'s doc), so neither side may go on believing it still holds it,
+     * or the next [update] would wrongly skip re-claiming it.
+     */
+    fun forgetClaim() {
+        claimed = false
+        firmware.forget()
     }
 
     /** The pen the note writes with, set back as the canvas gives the pen back; null while unknown, which leaves the pencil's. */

@@ -28,19 +28,41 @@ internal class FirmwareInk(
     // The firmware only takes clears and releases from the app that claimed the pen.
     private var claimed = false
 
-    /** Claims the pen for this window, inking everywhere with the canvas's pencil; safe to repeat. False without the firmware service. */
+    /**
+     * Claims the pen for this window, inking everywhere with the canvas's
+     * pencil. Safe and cheap to repeat once held: the handshake (app info, the
+     * `enableFullUiAuto` e-ink mode switch, the pen style) runs once and is
+     * skipped on a later call, since repeating it on every tool change was a
+     * visible stall each time the pencil was re-picked, for no reason once the
+     * claim already held. [forget] says when it no longer does. False without
+     * the firmware service.
+     */
     fun setup(): Boolean {
-        if (binder() == null) return false
-        send(TX_WRITE_APP_INFO) { parcel ->
-            parcel.writeInt(0)
-            parcel.writeInt(0)
+        if (claimed) {
+            Log.i(TAG, "pen claim already held: skipping the handshake")
+        } else if (binder() == null) {
+            return false
+        } else {
+            send(TX_WRITE_APP_INFO) { parcel ->
+                parcel.writeInt(0)
+                parcel.writeInt(0)
+            }
+            enableFullUiAuto(true)
+            // No disabled areas.
+            send(TX_DISABLE_AREA) { parcel -> parcel.writeInt(0) }
+            sendPen(FirmwarePen.CANVAS)
+            claimed = true
         }
-        enableFullUiAuto(true)
-        // No disabled areas.
-        send(TX_DISABLE_AREA) { parcel -> parcel.writeInt(0) }
-        sendPen(FirmwarePen.CANVAS)
-        claimed = true
-        return true
+        return claimed
+    }
+
+    /**
+     * The firmware drops the claim itself whenever another window takes
+     * focus: this says so, so the next [setup] claims it again instead of
+     * wrongly assuming it still holds.
+     */
+    fun forget() {
+        claimed = false
     }
 
     /** Wipes the firmware ink overlay. */
