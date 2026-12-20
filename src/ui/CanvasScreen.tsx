@@ -12,6 +12,7 @@ import {INITIAL_UI_STATE, parseUiState, swatchColor, type CanvasUiState} from '.
 import {LINK_LAST_PAGE, parseElementLink} from '../domain/canvasLink';
 import {backLabelOf, type TrailStep} from '../domain/linkTrail';
 import {parseTextEditRequest, type TextEditRequest} from '../domain/textEdit';
+import {APP_VERSION} from '../version';
 import ActionBar from './ActionBar';
 import CanvasList from './CanvasList';
 import ConfirmDialog from './ConfirmDialog';
@@ -252,6 +253,7 @@ export default function CanvasScreen({createSession, buttonEvents, backBadgeTaps
             </Pressable>
           )}
           <Text style={styles.title}>Canvas</Text>
+          <Text style={styles.version} testID="canvas-version">{`v${APP_VERSION}`}</Text>
         </View>
         <View style={styles.headerActions}>
           {/* An empty canvas has nothing to export or to show in a note: both would produce a blank page. */}
@@ -411,6 +413,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#000000',
+  },
+  version: {
+    marginLeft: 6,
+    fontSize: 12,
+    color: '#666666',
   },
   headerStart: {
     flexDirection: 'row',
