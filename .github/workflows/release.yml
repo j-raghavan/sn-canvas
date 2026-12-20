@@ -131,6 +131,10 @@ jobs:
           # it too so the repo's PluginConfig.json doesn't drift out of
           # sync with the git tag.
           if [ -f PluginConfig.json ]; then git add PluginConfig.json; fi
+          # buildPlugin.sh also regenerates src/version.ts from package.json, so
+          # commit it alongside PluginConfig.json to keep the repo's shown
+          # version in step with the tag.
+          if [ -f src/version.ts ]; then git add src/version.ts; fi
           if git diff --cached --quiet; then
             echo "No version-bump diff to commit (repo already at $VERSION); skipping commit+push."
           else

@@ -124,6 +124,16 @@ beforeEach(() => {
   mockFindNodeHandle.mockReturnValue(42);
 });
 
+test('the header shows the build version beside the title', async () => {
+  const {shows} = await render();
+  // Checked against package.json directly, not against src/version.ts: that file is generated from
+  // package.json by buildPlugin.sh, so comparing against its own re-export would pass even if it had
+  // gone stale (buildPlugin.sh skipped, or the file hand-edited) as long as the component read the
+  // same, now-wrong, value.
+  const packageVersion = (require('../package.json') as {version: string}).version;
+  expect(shows(`v${packageVersion}`)).toBe(true);
+});
+
 describe('toolbar', () => {
   test('select is the active tool at first', async () => {
     const {isActive} = await render();
